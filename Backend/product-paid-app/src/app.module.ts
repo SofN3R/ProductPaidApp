@@ -1,7 +1,5 @@
 import { Module } from '@nestjs/common';
 import { createObserveModule } from '@nestjs/observe';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -16,7 +14,5 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       serviceId: 'product-paid-app',
     }),
   ],
-  controllers: [AppController],
-  providers: [AppService],
 })
 export class AppModule {}
