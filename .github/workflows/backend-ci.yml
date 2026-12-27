@@ -1,0 +1,33 @@
+name: Backend CI
+
+on:
+  push:
+    branches: [develop]
+  pull_request:
+    branches: [develop]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build backend
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: Backend/product-paid-app/package-lock.json
+
+      - name: Install dependencies
+        working-directory: Backend/product-paid-app
+        run: npm ci
+
+      - name: Build backend
+        working-directory: Backend/product-paid-app
+        run: npm run build
