@@ -6,6 +6,7 @@ import {
   isValidCardNumber,
   isValidCvc,
   isValidExpiry,
+  isValidInstallments,
 } from './cardRules.ts'
 
 describe('card rules', () => {
@@ -26,7 +27,9 @@ describe('card rules', () => {
   it.each([
     ['4242 4242 4242 4242', true],
     ['5555 5555 5555 4444', true],
-    ['3782 822463 10005', true],
+    ['2223 0031 2200 3222', true],
+    ['3782 822463 10005', false],
+    ['6011 1111 1111 1117', false],
     ['4242 4242 4242 4241', false],
     ['4242 4242 4242', false],
     ['0000 0000 0000 0000', false],
@@ -48,11 +51,21 @@ describe('card rules', () => {
     expect(isValidExpiry(expiry, new Date(2027, 5, 30))).toBe(isValid)
   })
 
-  it('requires three CVC digits for known brands and allows four for others', () => {
-    expect(isValidCvc('123', 'visa')).toBe(true)
-    expect(isValidCvc('1234', 'visa')).toBe(false)
-    expect(isValidCvc('1234', null)).toBe(true)
-    expect(isValidCvc('12', null)).toBe(false)
+  it('requires exactly three CVC digits', () => {
+    expect(isValidCvc('123')).toBe(true)
+    expect(isValidCvc('1234')).toBe(false)
+    expect(isValidCvc('12')).toBe(false)
+  })
+
+  it.each([
+    ['1', true],
+    ['36', true],
+    ['0', false],
+    ['37', false],
+    ['1.5', false],
+    ['', false],
+  ])('checks %p installments: %p', (installments, isValid) => {
+    expect(isValidInstallments(installments)).toBe(isValid)
   })
 
   it('formats what the customer types or pastes', () => {
@@ -61,6 +74,6 @@ describe('card rules', () => {
     expect(formatExpiry('1228')).toBe('12/28')
     expect(formatExpiry('5/28')).toBe('05/28')
     expect(formatExpiry('05/2028')).toBe('05/28')
-    expect(formatCvc('12a345')).toBe('1234')
+    expect(formatCvc('12a345')).toBe('123')
   })
 })

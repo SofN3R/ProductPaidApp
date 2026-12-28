@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useAppDispatch, useAppSelector } from '../../../app/hooks.ts'
 import { fetchCategories, selectCategories } from '../../categories/categoriesSlice.ts'
 import { checkoutStarted } from '../../checkout/checkoutSlice.ts'
+import CheckoutNotice from '../../checkout/components/CheckoutNotice.tsx'
 import { filterProducts } from '../filterProducts.ts'
 import { fetchProducts, selectProducts, selectProductsStatus } from '../productsSlice.ts'
 import CategoryFilter from './CategoryFilter.tsx'
@@ -57,6 +58,8 @@ function ProductsPage() {
       </header>
 
       <main className={styles.main}>
+        <CheckoutNotice />
+
         {categories.length > 0 && (
           <CategoryFilter
             categories={categories}

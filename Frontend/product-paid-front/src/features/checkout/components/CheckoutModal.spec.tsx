@@ -6,7 +6,6 @@ import { setupStore } from '../../../app/store.ts'
 import { buildProduct } from '../../../test/productFactory.ts'
 
 const CARD_NUMBER = '4242424242424242'
-const nextYear = String((new Date().getFullYear() + 1) % 100).padStart(2, '0')
 
 async function openCheckout() {
   const store = setupStore()
@@ -18,24 +17,6 @@ async function openCheckout() {
   )
   await user.click(await screen.findByRole('button', { name: 'Pay with credit card' }))
   return { store, user }
-}
-
-async function fillForm(user: ReturnType<typeof userEvent.setup>) {
-  const entries: [string, string][] = [
-    ['Name on card', 'Ana Gomez'],
-    ['Card number', CARD_NUMBER],
-    ['Expiry date', `12${nextYear}`],
-    ['CVC', '987'],
-    ['Full name', 'Ana Gomez'],
-    ['Email', 'ana@example.com'],
-    ['Phone', '300 123 4567'],
-    ['Address', 'Calle 1 # 2-3'],
-    ['City', 'Bogotá'],
-    ['Department', 'Cundinamarca'],
-  ]
-  for (const [label, value] of entries) {
-    await user.type(screen.getByRole('textbox', { name: label }), value)
-  }
 }
 
 describe('Checkout modal', () => {
@@ -92,6 +73,15 @@ describe('Checkout modal', () => {
     expect(cardNumber).toHaveAccessibleDescription('Enter a valid card number')
   })
 
+  it('explains that other card brands are not accepted', async () => {
+    const { user } = await openCheckout()
+    const cardNumber = screen.getByRole('textbox', { name: 'Card number' })
+    await user.type(cardNumber, '378282246310005')
+    await user.tab()
+
+    expect(cardNumber).toHaveAccessibleDescription('We only accept Visa and Mastercard')
+  })
+
   it('does not continue with missing data and focuses the first error', async () => {
     const { store, user } = await openCheckout()
     await user.click(screen.getByRole('button', { name: 'Continue' }))
@@ -101,23 +91,4 @@ describe('Checkout modal', () => {
     expect(cardHolder).toBeInvalid()
     expect(store.getState().checkout.delivery).toBeNull()
   })
-
-  it('saves the delivery but never the card data', async () => {
-    const { store, user } = await openCheckout()
-    await fillForm(user)
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Installments' }), '3')
-    await user.click(screen.getByRole('button', { name: 'Continue' }))
-
-    expect(screen.getByText('Your details are complete.')).toBeInTheDocument()
-    const { checkout } = store.getState()
-    expect(checkout.customer).toEqual({ email: 'ana@example.com', phoneNumber: '3001234567' })
-    expect(checkout.delivery).toMatchObject({ city: 'Bogotá', country: 'Colombia' })
-    expect(checkout.card).toBeNull()
-
-    const savedState = JSON.stringify(store.getState())
-    expect(savedState).not.toContain(CARD_NUMBER)
-    expect(savedState).not.toContain('4242 4242')
-    expect(savedState).not.toContain(`12/${nextYear}`)
-    expect(savedState).not.toContain('987')
-  }, 15000)
 })

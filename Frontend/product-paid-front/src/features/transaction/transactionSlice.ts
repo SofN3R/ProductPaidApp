@@ -10,12 +10,14 @@ export type TransactionStatus =
 
 export interface TransactionState {
   id: string | null
+  reference: string | null
   status: TransactionStatus | null
   error: string | null
 }
 
 const initialState: TransactionState = {
   id: null,
+  reference: null,
   status: null,
   error: null,
 }
@@ -26,6 +28,7 @@ const transactionSlice = createSlice({
   reducers: {
     transactionCreated: (_state, action: PayloadAction<{ id: string }>) => ({
       id: action.payload.id,
+      reference: null,
       status: 'PENDING' as const,
       error: null,
     }),
@@ -34,7 +37,8 @@ const transactionSlice = createSlice({
       action: PayloadAction<{
         id: string
         status: TransactionStatus
-        error?: string
+        error?: string | null
+        reference?: string
       }>,
     ) => {
       // A late response from a previous transaction must not affect the current one.
@@ -42,21 +46,29 @@ const transactionSlice = createSlice({
 
       state.status = action.payload.status
       state.error = action.payload.error ?? null
+      state.reference = action.payload.reference ?? state.reference
     },
+    transactionRetried: () => initialState,
     transactionReset: () => initialState,
   },
   selectors: {
     selectTransactionId: (state) => state.id,
+    selectTransactionReference: (state) => state.reference,
     selectTransactionStatus: (state) => state.status,
     selectTransactionError: (state) => state.error,
   },
 })
 
-export const { transactionCreated, transactionStatusUpdated, transactionReset } =
-  transactionSlice.actions
+export const {
+  transactionCreated,
+  transactionStatusUpdated,
+  transactionRetried,
+  transactionReset,
+} = transactionSlice.actions
 
 export const {
   selectTransactionId,
+  selectTransactionReference,
   selectTransactionStatus,
   selectTransactionError,
 } = transactionSlice.selectors

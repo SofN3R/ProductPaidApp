@@ -1,5 +1,11 @@
 import type { Customer, Delivery } from '../checkoutSlice.ts'
-import { detectCardBrand, isValidCardNumber, isValidCvc, isValidExpiry } from './cardRules.ts'
+import {
+  detectCardBrand,
+  isValidCardNumber,
+  isValidCvc,
+  isValidExpiry,
+  isValidInstallments,
+} from './cardRules.ts'
 
 export interface CheckoutFormValues {
   cardHolder: string
@@ -45,25 +51,34 @@ function normalizePhone(phone: string): string {
 }
 
 /** Errors follow the visual order of the fields, so the first one can be focused. */
-export function validateCheckoutForm(values: CheckoutFormValues): CheckoutFormErrors {
+export function validateCheckoutForm(
+  values: CheckoutFormValues,
+  hasSavedCard = false,
+): CheckoutFormErrors {
   const errors: CheckoutFormErrors = {}
   const check = (field: CheckoutField, isValid: boolean, message: string) => {
     if (!isValid) errors[field] = message
   }
   const isFilled = (field: CheckoutField) => values[field].trim() !== ''
 
-  check(
-    'cardHolder',
-    /^[\p{L}\p{M}'’. -]{5,}$/u.test(values.cardHolder.trim()),
-    'Enter the name as it appears on the card',
-  )
-  check('cardNumber', isValidCardNumber(values.cardNumber), 'Enter a valid card number')
-  check('expiry', isValidExpiry(values.expiry), 'Enter a valid date (MM/YY)')
-  check(
-    'cvc',
-    isValidCvc(values.cvc, detectCardBrand(values.cardNumber)),
-    'Enter a valid CVC',
-  )
+  if (!hasSavedCard) {
+    const { cardNumber } = values
+    const isUnsupported = cardNumber.length >= 4 && detectCardBrand(cardNumber) === null
+
+    check(
+      'cardHolder',
+      /^[\p{L}\p{M}'’. -]{5,}$/u.test(values.cardHolder.trim()),
+      'Enter the name as it appears on the card',
+    )
+    check(
+      'cardNumber',
+      isValidCardNumber(cardNumber),
+      isUnsupported ? 'We only accept Visa and Mastercard' : 'Enter a valid card number',
+    )
+    check('expiry', isValidExpiry(values.expiry), 'Enter a valid date (MM/YY)')
+    check('cvc', isValidCvc(values.cvc), 'Enter a valid CVC')
+    check('installments', isValidInstallments(values.installments), 'Choose the installments')
+  }
 
   check('fullName', values.fullName.trim().length >= 3, 'Enter the full name')
   check(
@@ -83,6 +98,28 @@ export function validateCheckoutForm(values: CheckoutFormValues): CheckoutFormEr
   )
 
   return errors
+}
+
+export function withoutCard(values: CheckoutFormValues): CheckoutFormValues {
+  const { cardHolder, cardNumber, expiry, cvc } = emptyCheckoutForm
+  return { ...values, cardHolder, cardNumber, expiry, cvc }
+}
+
+/** Fills the form with a delivery that was already submitted, for a new attempt. */
+export function toFormValues(
+  customer: Customer | null,
+  delivery: Delivery | null,
+): CheckoutFormValues {
+  if (!customer || !delivery) return emptyCheckoutForm
+
+  const { customerFullName, customerPhone, ...address } = delivery
+  return {
+    ...emptyCheckoutForm,
+    ...address,
+    fullName: customerFullName,
+    phone: customerPhone,
+    email: customer.email,
+  }
 }
 
 /** Leaves the card fields out on purpose: they must never reach the store. */

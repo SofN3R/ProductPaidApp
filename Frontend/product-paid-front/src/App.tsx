@@ -9,7 +9,7 @@ function App() {
   return (
     <>
       <ProductsPage />
-      {step === 'details' && <CheckoutModal />}
+      {step !== 'product' && <CheckoutModal />}
     </>
   )
 }

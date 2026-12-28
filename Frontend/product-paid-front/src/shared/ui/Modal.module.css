@@ -33,6 +33,10 @@
   border-bottom: 1px solid var(--color-border);
 }
 
+.title:focus {
+  outline: none;
+}
+
 .close {
   display: grid;
   flex: none;
@@ -47,7 +51,12 @@
   border-radius: var(--radius-sm);
 }
 
-.close:hover {
+.close:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.close:hover:not(:disabled) {
   color: var(--color-primary);
   background: var(--color-primary-soft);
 }
