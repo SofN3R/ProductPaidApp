@@ -2,7 +2,7 @@
 
 ## Project status
 
-The initial codebase was generated for both the backend and frontend. This first commit contains the starter code and project configuration; no product-specific payment or ordering flow has been implemented yet.
+The initial codebase was generated for both the backend and frontend. The backend now has a vertical product-reading flow connected to PostgreSQL. The payment and ordering flow and the frontend screens are still pending.
 
 ## Technology stack
 
@@ -109,3 +109,15 @@ erDiagram
 ```
 
 The planned pricing rules are a base fee of COP 5,000 per order and a delivery fee based on destination: COP 8,000 within Bogotá, COP 15,000 for another city in Colombia, and COP 40,000 for an international destination.
+## Backend tests
+
+Backend unit tests are written with Jest. Run them with coverage using:
+
+```bash
+cd Backend/product-paid-app
+npm run test:ci
+```
+
+The current backend unit test coverage is 100% statements, 93.75% branches, 100% functions, and 100% lines. The coverage gate is set to 85% for each metric. It covers the current product domain, application use cases, HTTP controller, and PostgreSQL repository adapter; framework bootstrap and module wiring are excluded. GitHub Actions runs this command on pushes and pull requests targeting `develop` and adds the coverage summary to the workflow run.
+
+Frontend Jest setup and frontend unit tests are still pending, so the required coverage for both application layers is not complete yet.
