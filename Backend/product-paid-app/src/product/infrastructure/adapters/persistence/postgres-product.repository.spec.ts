@@ -1,4 +1,5 @@
 import { jest } from '@jest/globals';
+import { Logger } from '@nestjs/common';
 import type { Repository } from 'typeorm';
 import { UUID } from '../../../../shared/domain/vo/primitives.vo';
 import { ProductOrmEntity } from './product.orm-entity';
@@ -42,6 +43,17 @@ describe('PostgresProductRepository', () => {
       stockQuantity: 12,
       isActive: true,
     });
+  });
+
+  it.each(['', '   ', null, 'foto.jpg'])('lists every product when one has the image URL %p', async (imageUrl) => {
+    const warn = jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
+    const repository = makeRepository();
+    repository.find = jest.fn().mockResolvedValue([{ ...row(), imageUrl }, row()]);
+    const products = await new PostgresProductRepository(repository).findAll();
+
+    expect(products.map((product) => product.toPrimitives().imageUrl)).toEqual([null, row().imageUrl]);
+    expect(warn).toHaveBeenCalledTimes(imageUrl === 'foto.jpg' ? 1 : 0);
+    warn.mockRestore();
   });
 
   it('queries an active product by UUID', async () => {
