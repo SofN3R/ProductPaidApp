@@ -2,6 +2,7 @@ import { setupStore } from '../../app/store.ts'
 import {
   selectTransactionError,
   selectTransactionId,
+  selectTransactionReference,
   selectTransactionStatus,
   transactionCreated,
   transactionReset,
@@ -25,11 +26,13 @@ describe('transactionSlice', () => {
         id: 'transaction-1',
         status: 'DECLINED',
         error: 'Insufficient funds',
+        reference: 'PAY-1',
       }),
     )
 
     expect(selectTransactionStatus(store.getState())).toBe('DECLINED')
     expect(selectTransactionError(store.getState())).toBe('Insufficient funds')
+    expect(selectTransactionReference(store.getState())).toBe('PAY-1')
 
     store.dispatch(
       transactionStatusUpdated({ id: 'transaction-1', status: 'APPROVED' }),
