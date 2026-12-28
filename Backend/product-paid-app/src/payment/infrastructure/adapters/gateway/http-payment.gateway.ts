@@ -9,6 +9,7 @@ import type {
   ChargeRequest,
   PaymentGatewayPort,
   ProviderTransaction,
+  TokenizationKey,
 } from '../../../application/ports/payment-gateway.port';
 import { PAYMENT_PROVIDER_CONFIG } from '../../config/payment-provider.config';
 import type { PaymentProviderConfig } from '../../config/payment-provider.config';
@@ -52,6 +53,19 @@ export class HttpPaymentGateway implements PaymentGatewayPort {
         termsAndConditions: this.toContract(data.presigned_acceptance),
         personalDataAuthorization: this.toContract(data.presigned_personal_data_auth),
       });
+    } catch {
+      return failure(new PaymentProviderUnavailableError());
+    }
+  }
+
+  async getTokenizationKey(): Promise<Result<TokenizationKey, PaymentProviderUnavailableError>> {
+    try {
+      const { body } = await this.request('/tokens/keys/tokenization', {
+        headers: { Authorization: `Bearer ${this.config.publicKey}` },
+      });
+      const publicKey = (body.data as Partial<TokenizationKey> | undefined)?.publicKey;
+      if (!publicKey?.includes('BEGIN PUBLIC KEY')) return failure(new PaymentProviderUnavailableError());
+      return success({ publicKey });
     } catch {
       return failure(new PaymentProviderUnavailableError());
     }
