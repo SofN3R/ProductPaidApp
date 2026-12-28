@@ -6,10 +6,12 @@ import PaymentResult from '../../transaction/components/PaymentResult.tsx'
 import { transactionReset } from '../../transaction/transactionSlice.ts'
 import { checkoutReset, selectCheckoutStep } from '../checkoutSlice.ts'
 import CheckoutDetails from './CheckoutDetails.tsx'
+import CheckoutRecovery from './CheckoutRecovery.tsx'
 import OrderSummary from './OrderSummary.tsx'
 
 const TITLES = {
   product: '',
+  recovering: 'Checkout',
   details: 'Checkout',
   summary: 'Order summary',
   result: 'Payment status',
@@ -30,6 +32,7 @@ function CheckoutModal() {
 
   return (
     <Modal title={TITLES[step]} locked={isPaying} onClose={closeCheckout}>
+      {step === 'recovering' && <CheckoutRecovery />}
       {step === 'details' && <CheckoutDetails />}
       {step === 'summary' && <OrderSummary isPaying={isPaying} onPayingChange={setIsPaying} />}
       {step === 'result' && <PaymentResult />}
