@@ -15,6 +15,11 @@ export interface AcceptanceContracts {
   personalDataAuthorization: AcceptanceContract;
 }
 
+export interface TokenizationKey {
+  /** PEM public key the browser uses to encrypt the card. */
+  publicKey: string;
+}
+
 export interface ChargeRequest {
   reference: string;
   amount: MoneyCop;
@@ -35,6 +40,7 @@ export interface ProviderTransaction {
 
 export interface PaymentGatewayPort {
   getAcceptanceContracts(): Promise<Result<AcceptanceContracts, PaymentProviderUnavailableError>>;
+  getTokenizationKey(): Promise<Result<TokenizationKey, PaymentProviderUnavailableError>>;
   /** `PaymentRejectedError` means no charge exists; `PaymentProviderUnavailableError` means it is unknown. */
   charge(
     request: ChargeRequest,

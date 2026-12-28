@@ -6,6 +6,7 @@ import { PAYMENT_REPOSITORY } from '../../application/ports/payment-repository.p
 import { CreatePaymentUseCase } from '../../application/usecases/create-payment.usecase';
 import { GetAcceptanceContractsUseCase } from '../../application/usecases/get-acceptance-contracts.usecase';
 import { GetPaymentUseCase } from '../../application/usecases/get-payment.usecase';
+import { GetTokenizationKeyUseCase } from '../../application/usecases/get-tokenization-key.usecase';
 import { ReconcilePendingPaymentsUseCase } from '../../application/usecases/reconcile-pending-payments.usecase';
 import { SyncPaymentUseCase } from '../../application/usecases/sync-payment.usecase';
 import { loadPaymentProviderConfig, PAYMENT_PROVIDER_CONFIG } from '../config/payment-provider.config';
@@ -25,6 +26,7 @@ import { PostgresPaymentRepository } from './persistence/postgres-payment.reposi
     CreatePaymentUseCase,
     GetPaymentUseCase,
     GetAcceptanceContractsUseCase,
+    GetTokenizationKeyUseCase,
     SyncPaymentUseCase,
     ReconcilePendingPaymentsUseCase,
     PaymentReconciliationJob,

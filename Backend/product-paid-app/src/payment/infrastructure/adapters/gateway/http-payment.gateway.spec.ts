@@ -92,6 +92,7 @@ describe('HttpPaymentGateway', () => {
     expect(await gateway.findById('ext-1')).toMatchObject(unavailable);
     expect(await gateway.findByReference('PAY-1')).toMatchObject(unavailable);
     expect(await gateway.getAcceptanceContracts()).toMatchObject(unavailable);
+    expect(await gateway.getTokenizationKey()).toMatchObject(unavailable);
     reply(201, { data: { id: 'ext-1', status: 'NEW' } });
     expect(await gateway.charge(charge)).toMatchObject(unavailable);
   });
@@ -117,6 +118,19 @@ describe('HttpPaymentGateway', () => {
     expect(await gateway.findByReference('PAY-1')).toEqual({ ok: true, value: null });
     reply(500, {});
     expect(await gateway.findByReference('PAY-1')).toMatchObject(unavailable);
+  });
+
+  it('returns the key that encrypts the card using the public credential', async () => {
+    const publicKey = '-----BEGIN PUBLIC KEY-----\nabc\n-----END PUBLIC KEY-----';
+    reply(200, { data: { publicKey } });
+    expect(await gateway.getTokenizationKey()).toEqual({ ok: true, value: { publicKey } });
+    expect(fetchMock.mock.calls[0][0]).toBe('https://provider.test/v1/tokens/keys/tokenization');
+    expect(fetchMock.mock.calls[0][1]?.headers).toEqual({ Authorization: 'Bearer pub' });
+  });
+
+  it.each([{}, { data: { publicKey: 'nope' } }])('does not hand out an invalid encryption key: %j', async (body) => {
+    reply(200, body);
+    expect(await gateway.getTokenizationKey()).toMatchObject(unavailable);
   });
 
   it('returns both acceptance contracts using the public key', async () => {

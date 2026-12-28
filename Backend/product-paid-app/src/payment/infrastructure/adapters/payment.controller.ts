@@ -9,6 +9,7 @@ import {
 import { CreatePaymentUseCase } from '../../application/usecases/create-payment.usecase';
 import { GetAcceptanceContractsUseCase } from '../../application/usecases/get-acceptance-contracts.usecase';
 import { GetPaymentUseCase } from '../../application/usecases/get-payment.usecase';
+import { GetTokenizationKeyUseCase } from '../../application/usecases/get-tokenization-key.usecase';
 
 const HTTP_STATUS_BY_CODE: Record<string, HttpStatus> = {
   INVALID_PAYMENT_REQUEST: HttpStatus.BAD_REQUEST,
@@ -27,6 +28,7 @@ export class PaymentController {
     private readonly createPayment: CreatePaymentUseCase,
     private readonly getPayment: GetPaymentUseCase,
     private readonly getAcceptanceContracts: GetAcceptanceContractsUseCase,
+    private readonly getTokenizationKey: GetTokenizationKeyUseCase,
   ) {}
 
   @Post('orders/:orderId/payments')
@@ -37,6 +39,12 @@ export class PaymentController {
   @Get('payments/acceptance-contracts')
   async acceptanceContracts() {
     return this.unwrap(await this.getAcceptanceContracts.execute());
+  }
+
+  /** The provider's own endpoint for this key cannot be read from a browser (no CORS header). */
+  @Get('payments/tokenization-key')
+  async tokenizationKey() {
+    return this.unwrap(await this.getTokenizationKey.execute());
   }
 
   @Get('payments/:id')

@@ -14,6 +14,7 @@ import {
 import type { CreatePaymentUseCase } from '../../application/usecases/create-payment.usecase';
 import type { GetAcceptanceContractsUseCase } from '../../application/usecases/get-acceptance-contracts.usecase';
 import type { GetPaymentUseCase } from '../../application/usecases/get-payment.usecase';
+import type { GetTokenizationKeyUseCase } from '../../application/usecases/get-tokenization-key.usecase';
 import type { ReconcilePendingPaymentsUseCase } from '../../application/usecases/reconcile-pending-payments.usecase';
 import { PaymentReconciliationJob } from './payment-reconciliation.job';
 import { PaymentController } from './payment.controller';
@@ -25,16 +26,18 @@ const makeController = (result: unknown) => {
     fake as unknown as CreatePaymentUseCase,
     fake as unknown as GetPaymentUseCase,
     fake as unknown as GetAcceptanceContractsUseCase,
+    fake as unknown as GetTokenizationKeyUseCase,
   );
 };
 
 describe('PaymentController', () => {
-  it('returns serialized payments and the contracts', async () => {
+  it('returns serialized payments, the contracts and the encryption key', async () => {
     const payment = { toPrimitives: () => ({ id: 'payment-1' }) };
     const controller = makeController(success(payment));
     expect(await controller.create('order', {})).toEqual({ id: 'payment-1' });
     expect(await controller.findById('payment-1')).toEqual({ id: 'payment-1' });
     expect(await controller.acceptanceContracts()).toBe(payment);
+    expect(await controller.tokenizationKey()).toBe(payment);
   });
 
   it.each([

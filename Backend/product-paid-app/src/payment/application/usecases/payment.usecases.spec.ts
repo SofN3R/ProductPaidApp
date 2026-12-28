@@ -12,6 +12,7 @@ import type { PaymentRepositoryPort } from '../ports/payment-repository.port';
 import { CreatePaymentUseCase } from './create-payment.usecase';
 import { GetAcceptanceContractsUseCase } from './get-acceptance-contracts.usecase';
 import { GetPaymentUseCase } from './get-payment.usecase';
+import { GetTokenizationKeyUseCase } from './get-tokenization-key.usecase';
 import { ReconcilePendingPaymentsUseCase } from './reconcile-pending-payments.usecase';
 import { SyncPaymentUseCase } from './sync-payment.usecase';
 
@@ -59,6 +60,7 @@ describe('payment use cases', () => {
     };
     gateway = {
       getAcceptanceContracts: jest.fn(),
+      getTokenizationKey: jest.fn(),
       charge: jest.fn(),
       findById: jest.fn(),
       findByReference: jest.fn(),
@@ -197,6 +199,12 @@ describe('payment use cases', () => {
 
     payments.findPendingCreatedBefore.mockRejectedValue(new Error('db'));
     expect(await reconcile.execute()).toMatchObject({ ok: false });
+  });
+
+  it('GetTokenizationKeyUseCase returns the encryption key of the provider', async () => {
+    const key = success({ publicKey: 'pem' });
+    gateway.getTokenizationKey.mockResolvedValue(key);
+    expect(await new GetTokenizationKeyUseCase(gateway).execute()).toBe(key);
   });
 
   it('GetAcceptanceContractsUseCase returns the contracts of the provider', async () => {
