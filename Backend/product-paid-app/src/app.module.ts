@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { createObserveModule } from '@nestjs/observe';
+import { CategoryModule } from './category/infrastructure/adapters/category.module';
 import { ProductModule } from './product/infrastructure/adapters/product.module';
 import { OrderModule } from './order/infrastructure/adapters/order.module';
 import { PaymentModule } from './payment/infrastructure/adapters/payment.module';
@@ -24,6 +25,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       autoLoadEntities: true,
       synchronize: false,
     }),
+    CategoryModule,
     ProductModule,
     OrderModule,
     PaymentModule,
