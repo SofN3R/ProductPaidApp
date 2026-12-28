@@ -1,15 +1,42 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
+import type { UUID } from '../../../../shared/domain/vo/primitives.vo';
+import { PaymentOrmEntity } from '../../../../payment/infrastructure/adapters/persistence/payment.orm-entity';
 import type { OrderCreationData, OrderCreationPort } from '../../../application/ports/order-creation.port';
+import type { OrderQueryPort, OrderSummary } from '../../../application/ports/order-query.port';
 import { CustomerOrmEntity } from './customer.orm-entity';
 import { DeliveryOrmEntity } from './delivery.orm-entity';
 import { OrderItemOrmEntity } from './order-item.orm-entity';
 import { OrderOrmEntity } from './order.orm-entity';
 
 @Injectable()
-export class PostgresOrderRepository implements OrderCreationPort {
+export class PostgresOrderRepository implements OrderCreationPort, OrderQueryPort {
   constructor(@InjectDataSource() private readonly dataSource: DataSource) {}
+
+  async findById(id: UUID): Promise<OrderSummary | null> {
+    const order = await this.dataSource.getRepository(OrderOrmEntity).findOne({ where: { id: id.value } });
+    if (!order) return null;
+
+    const [items, lastPayment] = await Promise.all([
+      this.dataSource
+        .getRepository(OrderItemOrmEntity)
+        .find({ where: { orderId: order.id }, order: { productId: 'ASC' } }),
+      this.dataSource
+        .getRepository(PaymentOrmEntity)
+        .findOne({ where: { orderId: order.id }, order: { createdAt: 'DESC' } }),
+    ]);
+    return {
+      id: order.id,
+      status: order.status,
+      items: items.map(({ productId, quantity }) => ({ productId, quantity })),
+      itemsSubtotalCop: Number(order.itemsSubtotalCop),
+      baseFeeCop: Number(order.baseFeeCop),
+      deliveryFeeCop: Number(order.deliveryFeeCop),
+      totalAmountCop: Number(order.totalAmountCop),
+      lastPayment: lastPayment ? { id: lastPayment.id, status: lastPayment.status } : null,
+    };
+  }
 
   create(data: OrderCreationData) {
     return this.dataSource.transaction(async (manager) => {
