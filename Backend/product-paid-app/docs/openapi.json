@@ -444,7 +444,7 @@
           },
           "name": {
             "type": "string",
-            "example": "Ropa"
+            "example": "Clothes"
           },
           "code": {
             "type": "string",
