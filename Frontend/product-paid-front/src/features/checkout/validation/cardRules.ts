@@ -1,12 +1,15 @@
 export type CardBrand = 'visa' | 'mastercard'
 
-const MAX_CARD_DIGITS = 19
+const CARD_DIGITS = 16
 const MAX_YEARS_AHEAD = 20
+
+export const MAX_INSTALLMENTS = 36
 
 function onlyDigits(value: string): string {
   return value.replace(/\D/g, '')
 }
 
+/** Only the brands the store accepts; any other card is null. */
 export function detectCardBrand(cardNumber: string): CardBrand | null {
   const digits = onlyDigits(cardNumber)
   if (digits.startsWith('4')) return 'visa'
@@ -26,10 +29,7 @@ function passesLuhn(digits: string): boolean {
 
 export function isValidCardNumber(cardNumber: string): boolean {
   const digits = onlyDigits(cardNumber)
-  const hasValidLength = detectCardBrand(digits)
-    ? digits.length === 16
-    : digits.length >= 13 && digits.length <= MAX_CARD_DIGITS
-  return hasValidLength && !digits.startsWith('0') && passesLuhn(digits)
+  return detectCardBrand(digits) !== null && digits.length === CARD_DIGITS && passesLuhn(digits)
 }
 
 /** A card works until the last day of its expiry month. */
@@ -43,14 +43,19 @@ export function isValidExpiry(expiry: string, now: Date = new Date()): boolean {
   return monthsAhead >= 0 && monthsAhead <= MAX_YEARS_AHEAD * 12
 }
 
-export function isValidCvc(cvc: string, brand: CardBrand | null): boolean {
-  return brand ? /^\d{3}$/.test(cvc) : /^\d{3,4}$/.test(cvc)
+export function isValidCvc(cvc: string): boolean {
+  return /^\d{3}$/.test(cvc)
+}
+
+export function isValidInstallments(installments: string): boolean {
+  const count = Number(installments)
+  return Number.isInteger(count) && count >= 1 && count <= MAX_INSTALLMENTS
 }
 
 export function formatCardNumber(raw: string): string {
-  const digits = onlyDigits(raw)
-  const maxDigits = detectCardBrand(digits) ? 16 : MAX_CARD_DIGITS
-  return digits.slice(0, maxDigits).replace(/(\d{4})(?=\d)/g, '$1 ')
+  return onlyDigits(raw)
+    .slice(0, CARD_DIGITS)
+    .replace(/(\d{4})(?=\d)/g, '$1 ')
 }
 
 export function formatExpiry(raw: string): string {
@@ -62,5 +67,5 @@ export function formatExpiry(raw: string): string {
 }
 
 export function formatCvc(raw: string): string {
-  return onlyDigits(raw).slice(0, 4)
+  return onlyDigits(raw).slice(0, 3)
 }
