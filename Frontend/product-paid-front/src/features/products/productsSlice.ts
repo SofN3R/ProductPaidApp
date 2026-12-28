@@ -7,7 +7,7 @@ export interface Product {
   name: string
   brand: string
   description: string
-  imageUrl: string
+  imageUrl: string | null
   unitPriceCop: number
   stockQuantity: number
   isActive: boolean

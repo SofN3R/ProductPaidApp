@@ -21,11 +21,22 @@
 }
 
 .imageFallback {
-  place-self: center;
+  display: grid;
+  gap: var(--space-2);
+  place-content: center;
+  justify-items: center;
   padding: var(--space-2);
   font-size: 0.875rem;
-  color: var(--color-text-muted);
+  color: var(--color-on-primary);
   text-align: center;
+  background: var(--gradient-primary);
+}
+
+/* The icon file is dark, so it is turned white over the gradient. */
+.fallbackIcon {
+  width: 40%;
+  height: auto;
+  filter: brightness(0) invert(1);
 }
 
 .body {

@@ -4,7 +4,17 @@ import { buildProduct } from '../../../test/productFactory.ts'
 import ProductCard from './ProductCard.tsx'
 
 describe('ProductCard', () => {
-  it('replaces a broken image with a message', () => {
+  it.each([null, ''])('shows the default image when the url is %p', (imageUrl) => {
+    render(
+      <ProductCard product={buildProduct({ imageUrl })} priority={false} onPay={jest.fn()} />,
+    )
+
+    expect(screen.getByText('Image unavailable')).toBeInTheDocument()
+    expect(screen.queryByRole('img', { name: 'Linen Shirt' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Pay with credit card' })).toBeEnabled()
+  })
+
+  it('replaces a broken image with the default one', () => {
     render(<ProductCard product={buildProduct()} priority={false} onPay={jest.fn()} />)
     fireEvent.error(screen.getByRole('img', { name: 'Linen Shirt' }))
 

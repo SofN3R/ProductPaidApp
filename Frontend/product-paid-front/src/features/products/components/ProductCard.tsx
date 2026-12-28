@@ -22,8 +22,17 @@ function ProductCard({ product, priority, onPay }: ProductCardProps) {
   return (
     <article className={styles.card} aria-labelledby={nameId}>
       <div className={styles.media}>
-        {imageFailed ? (
-          <span className={styles.imageFallback}>Image unavailable</span>
+        {!product.imageUrl || imageFailed ? (
+          <div className={styles.imageFallback}>
+            <img
+              className={styles.fallbackIcon}
+              src="/dress.png"
+              alt=""
+              width={96}
+              height={96}
+            />
+            <span>Image unavailable</span>
+          </div>
         ) : (
           <img
             className={styles.image}
