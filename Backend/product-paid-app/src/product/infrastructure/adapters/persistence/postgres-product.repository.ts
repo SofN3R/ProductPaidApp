@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 import { ProductRepositoryPort } from '../../../application/ports/product-repository.port';
@@ -9,6 +9,8 @@ import { ProductOrmEntity } from './product.orm-entity';
 
 @Injectable()
 export class PostgresProductRepository implements ProductRepositoryPort {
+  private readonly logger = new Logger(PostgresProductRepository.name);
+
   constructor(
     @InjectRepository(ProductOrmEntity)
     private readonly repository: Repository<ProductOrmEntity>,
@@ -48,10 +50,21 @@ export class PostgresProductRepository implements ProductRepositoryPort {
       new ProductName(row.name),
       new ProductBrand(row.brand),
       new ProductDescription(row.description),
-      new ImageUrl(row.imageUrl),
+      this.toImageUrl(row),
       new MoneyCop(unitPriceCop),
       new StockQuantity(row.stockQuantity),
       row.isActive,
     );
+  }
+
+  /** A missing or malformed image must not make the product, or the whole list, unavailable. */
+  private toImageUrl(row: ProductOrmEntity): ImageUrl | null {
+    if (!row.imageUrl?.trim()) return null;
+    try {
+      return new ImageUrl(row.imageUrl);
+    } catch {
+      this.logger.warn(`Product ${row.id} has an invalid image URL`);
+      return null;
+    }
   }
 }

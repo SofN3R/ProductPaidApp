@@ -14,7 +14,7 @@ export class ProductEntity {
     readonly name: ProductName,
     readonly brand: ProductBrand,
     readonly description: ProductDescription,
-    readonly imageUrl: ImageUrl,
+    readonly imageUrl: ImageUrl | null,
     readonly unitPriceCop: MoneyCop,
     readonly stockQuantity: StockQuantity,
     readonly isActive: boolean,
@@ -25,7 +25,7 @@ export class ProductEntity {
   toPrimitives() {
     return {
       id: this.id.value, categoryId: this.categoryId.value, name: this.name.value,
-      brand: this.brand.value, description: this.description.value, imageUrl: this.imageUrl.value,
+      brand: this.brand.value, description: this.description.value, imageUrl: this.imageUrl?.value ?? null,
       unitPriceCop: this.unitPriceCop.value, stockQuantity: this.stockQuantity.value, isActive: this.isActive,
     };
   }
