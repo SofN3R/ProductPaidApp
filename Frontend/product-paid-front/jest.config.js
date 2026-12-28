@@ -6,7 +6,7 @@ export default {
   setupFilesAfterEnv: ['<rootDir>/src/test/setup.ts'],
   transform: {
     // Presets live here so they do not leak into the Vite build.
-    '^.+\\.tsx?$': [
+    '^.+\\.[jt]sx?$': [
       'babel-jest',
       {
         babelrc: false,
@@ -19,6 +19,8 @@ export default {
       },
     ],
   },
+  // jose is published only as ES modules, so it needs the same transform as our code.
+  transformIgnorePatterns: ['/node_modules/(?!jose/)'],
   moduleNameMapper: {
     '\\.css$': '<rootDir>/src/test/styleStub.ts',
     // Jest cannot evaluate import.meta.env, so only this module is replaced.
