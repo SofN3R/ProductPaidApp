@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { createObserveModule } from '@nestjs/observe';
 import { ProductModule } from './product/infrastructure/adapters/product.module';
+import { OrderModule } from './order/infrastructure/adapters/order.module';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -23,6 +24,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       synchronize: false,
     }),
     ProductModule,
+    OrderModule,
   ],
 })
 export class AppModule {}

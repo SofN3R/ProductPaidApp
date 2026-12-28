@@ -16,5 +16,6 @@ import { ProductOrmEntity } from './persistence/product.orm-entity';
     GetProductsUseCase,
     GetProductByIdUseCase,
   ],
+  exports: [PRODUCT_REPOSITORY],
 })
 export class ProductModule {}

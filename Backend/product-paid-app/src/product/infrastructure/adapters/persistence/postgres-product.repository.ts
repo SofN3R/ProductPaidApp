@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { ProductRepositoryPort } from '../../../application/ports/product-repository.port';
 import { ProductEntity } from '../../../domain/entities/product.entity';
 import { ImageUrl, ProductBrand, ProductDescription, ProductName, StockQuantity } from '../../../domain/vo/product.vo';
@@ -29,6 +29,13 @@ export class PostgresProductRepository implements ProductRepositoryPort {
     return row ? this.toDomain(row) : null;
   }
 
+  async findByIds(ids: UUID[]): Promise<ProductEntity[]> {
+    if (ids.length === 0) return [];
+    const rows = await this.repository.find({
+      where: { id: In(ids.map((id) => id.value)), isActive: true },
+    });
+    return rows.map((row) => this.toDomain(row));
+  }
   private toDomain(row: ProductOrmEntity): ProductEntity {
     const unitPriceCop = Number(row.unitPriceCop);
     if (!Number.isSafeInteger(unitPriceCop)) {
