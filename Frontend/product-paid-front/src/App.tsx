@@ -1,16 +1,7 @@
-import styles from './App.module.css'
+import ProductsPage from './features/products/components/ProductsPage.tsx'
 
 function App() {
-  return (
-    <div className={styles.app}>
-      <header className={styles.header}>
-        <p className={styles.brand}>Product Store</p>
-      </header>
-      <main className={styles.main}>
-        <h1>Products</h1>
-      </main>
-    </div>
-  )
+  return <ProductsPage />
 }
 
 export default App
