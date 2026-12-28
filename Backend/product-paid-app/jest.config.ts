@@ -26,7 +26,7 @@ const config: Config = {
     '!src/main.ts',
     '!src/app.module.ts',
     '!src/**/*.module.ts',
-    '!src/**/product.orm-entity.ts',
+    '!src/**/*.orm-entity.ts',
     '!src/**/in-memory-product.repository.ts',
   ],
   coverageDirectory: './coverage',

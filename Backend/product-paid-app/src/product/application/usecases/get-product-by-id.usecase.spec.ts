@@ -37,6 +37,7 @@ describe('GetProductByIdUseCase', () => {
     repository = {
       findAll: jest.fn(),
       findById: jest.fn(),
+      findByIds: jest.fn(),
     };
     useCase = new GetProductByIdUseCase(repository);
   });
