@@ -4,6 +4,7 @@
   --color-text: #251a3d;
   --color-text-muted: #625878;
   --color-border: #e2daf3;
+  --color-control-border: #8d80a8;
   --color-primary: #6d28d9;
   --color-primary-hover: #5b21b6;
   --color-primary-soft: #efe8fd;
@@ -40,6 +41,11 @@
 *::before,
 *::after {
   box-sizing: border-box;
+}
+
+/* The page behind an open modal must not scroll. */
+html:has(dialog[open]) {
+  overflow: hidden;
 }
 
 body,

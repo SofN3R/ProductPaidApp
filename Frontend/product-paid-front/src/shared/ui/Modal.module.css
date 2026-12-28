@@ -1,0 +1,77 @@
+/* On phones it is a sheet at the bottom; from tablets up, a centered window. */
+.dialog {
+  width: 100%;
+  max-width: 100%;
+  max-height: calc(100dvh - var(--space-6));
+  padding: 0;
+  margin: auto 0 0;
+  overflow: hidden;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 0;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+.dialog[open] {
+  display: flex;
+  flex-direction: column;
+  animation: enter 200ms ease-out;
+}
+
+.dialog::backdrop {
+  background: rgb(37 26 61 / 60%);
+  backdrop-filter: blur(2px);
+}
+
+.header {
+  display: flex;
+  flex: none;
+  gap: var(--space-4);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  padding: 0;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+}
+
+.close:hover {
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.close:focus-visible {
+  outline-offset: -3px;
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+
+@media (min-width: 48rem) {
+  .dialog {
+    max-width: 40rem;
+    max-height: calc(100dvh - 4rem);
+    margin: auto;
+    border-radius: var(--radius-lg);
+  }
+
+  .header {
+    padding: var(--space-3) var(--space-4) var(--space-3) var(--space-6);
+  }
+}

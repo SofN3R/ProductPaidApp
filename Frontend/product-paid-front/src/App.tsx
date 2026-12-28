@@ -1,7 +1,17 @@
+import { useAppSelector } from './app/hooks.ts'
+import { selectCheckoutStep } from './features/checkout/checkoutSlice.ts'
+import CheckoutModal from './features/checkout/components/CheckoutModal.tsx'
 import ProductsPage from './features/products/components/ProductsPage.tsx'
 
 function App() {
-  return <ProductsPage />
+  const step = useAppSelector(selectCheckoutStep)
+
+  return (
+    <>
+      <ProductsPage />
+      {step === 'details' && <CheckoutModal />}
+    </>
+  )
 }
 
 export default App
