@@ -27,15 +27,15 @@ erDiagram
 	}
 
 	PRODUCT {
-		UUID id PK ""  
+		UUID id PK "DEFAULT gen_random_uuid()"
 		UUID category_id FK
-        VARCHAR name  ""  
-		VARCHAR brand  ""  
-		TEXT description  ""  
-		VARCHAR image_url  ""  
-		BIGINT unit_price_cop  ""  
-		INTEGER stock_quantity  ""  
-		BOOLEAN is_active  ""  
+		VARCHAR name "NOT NULL"
+		VARCHAR brand "NOT NULL"
+		TEXT description "NOT NULL"
+		VARCHAR image_url "NOT NULL"
+		BIGINT unit_price_cop "NOT NULL"
+		INTEGER stock_quantity "NOT NULL"
+		BOOLEAN is_active "NOT NULL"
 	}
 
 	CATEGORY {
@@ -45,15 +45,15 @@ erDiagram
 	}
 
 	ORDERS {
-		UUID id PK ""  
-		UUID customer_id FK ""  
-		VARCHAR order_number UK ""  
-		VARCHAR status  ""  
-		BIGINT items_subtotal  ""  
-		BIGINT base_fee_cop  ""  
-		BIGINT delivery_fee_cop  ""  
-		BIGINT total_amount_cop  ""  
-		TIMESTAMP created_at  "" 
+		UUID id PK "DEFAULT gen_random_uuid()"
+		UUID customer_id FK
+		VARCHAR order_number UK
+		VARCHAR status
+		BIGINT items_subtotal_cop
+		BIGINT base_fee_cop
+		BIGINT delivery_fee_cop
+		BIGINT total_amount_cop
+		TIMESTAMP created_at
 	}
 
 	ORDER_ITEM {
@@ -83,20 +83,20 @@ erDiagram
 	}
 
 	PAYMENT {
-		UUID id PK ""  
-		UUID order_id FK ""  
-		VARCHAR transaction_number_reference UK ""
-        VARCHAR external_transaction_number UK ""  
-		VARCHAR status  ""  
-		VARCHAR payment_method_type  ""  
-		VARCHAR card_brand  ""  
-		VARCHAR card_last_digits  ""
-		INTEGER installments ""  
-		BIGINT amount_cop  ""  
-		VARCHAR provider_status_message  ""  
-		TIMESTAMP created_at  ""  
-		TIMESTAMP updated_at  ""  
-		TIMESTAMP approved_at  ""  
+		UUID id PK "DEFAULT gen_random_uuid()"
+		UUID order_id FK
+		VARCHAR transaction_number UK
+		VARCHAR external_transaction_number UK "NULLABLE"
+		VARCHAR status
+		VARCHAR payment_method_type
+		VARCHAR card_brand
+		VARCHAR card_last_digits
+		INTEGER installments "DEFAULT 1; CHECK > 0"
+		BIGINT amount_cop
+		VARCHAR provider_status_message
+		TIMESTAMP created_at
+		TIMESTAMP updated_at
+		TIMESTAMP approved_at
 	}
 
 
