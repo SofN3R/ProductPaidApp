@@ -1,0 +1,55 @@
+name: Backend CI
+
+on:
+  push:
+    branches: [develop]
+  pull_request:
+    branches: [develop]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Build, test and measure coverage
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: Backend/product-paid-app/package-lock.json
+
+      - name: Install dependencies
+        working-directory: Backend/product-paid-app
+        run: npm ci
+
+      - name: Build backend
+        working-directory: Backend/product-paid-app
+        run: npm run build
+
+      - name: Run unit tests with coverage
+        working-directory: Backend/product-paid-app
+        run: npm run test:ci
+
+      - name: Add coverage to job summary
+        if: always()
+        working-directory: Backend/product-paid-app
+        run: |
+          if [ -f coverage/coverage-summary.json ]; then
+            node -e 'const fs = require("node:fs"); const total = require("./coverage/coverage-summary.json").total; const metrics = ["statements", "branches", "functions", "lines"]; const rows = metrics.map((metric) => `| ${metric} | ${total[metric].pct}% |`).join("\n"); fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## Backend test coverage\n\n| Metric | Coverage |\n|---|---:|\n${rows}\n`);'
+          else
+            echo 'Coverage summary was not generated.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-coverage-report
+          path: Backend/product-paid-app/coverage/lcov-report
+          if-no-files-found: ignore

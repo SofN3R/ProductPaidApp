@@ -1,0 +1,1004 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/categories": {
+      "get": {
+        "operationId": "CategoryController_findAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CategoryResponse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "List the categories",
+        "tags": [
+          "Catalog"
+        ]
+      }
+    },
+    "/products": {
+      "get": {
+        "operationId": "ProductController_findAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProductResponse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "List the products with their stock",
+        "tags": [
+          "Catalog"
+        ]
+      }
+    },
+    "/products/{id}": {
+      "get": {
+        "operationId": "ProductController_findById",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The id is not a UUID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Product not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get a product",
+        "tags": [
+          "Catalog"
+        ]
+      }
+    },
+    "/orders": {
+      "post": {
+        "description": "The server calculates every amount; prices sent by the client are ignored.",
+        "operationId": "OrderController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOrderRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedOrderResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid order data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A product does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Not enough stock",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Create a PENDING order",
+        "tags": [
+          "Orders"
+        ]
+      }
+    },
+    "/orders/{id}": {
+      "get": {
+        "description": "Used to resume the checkout after a refresh. Returns no personal data.",
+        "operationId": "OrderController_findById",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderStatusResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_ORDER_REQUEST: the id is not a UUID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ORDER_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get the status of an order and its latest payment",
+        "tags": [
+          "Orders"
+        ]
+      }
+    },
+    "/orders/{orderId}/payments": {
+      "post": {
+        "description": "Reserves the stock and charges the card. The payment may stay PENDING: poll `GET /payments/{id}`.",
+        "operationId": "PaymentController_create",
+        "parameters": [
+          {
+            "name": "orderId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePaymentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_PAYMENT_REQUEST",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ORDER_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ORDER_ALREADY_PAID, PAYMENT_IN_PROGRESS (with `paymentId`) or STOCK_UNAVAILABLE (with `productId`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "PAYMENT_REJECTED: the provider rejected the data (with `fields`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Pay an order",
+        "tags": [
+          "Payments"
+        ]
+      }
+    },
+    "/payments/acceptance-contracts": {
+      "get": {
+        "operationId": "PaymentController_acceptanceContracts",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AcceptanceContractsResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "PAYMENT_PROVIDER_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get the contracts the buyer must accept",
+        "tags": [
+          "Payments"
+        ]
+      }
+    },
+    "/payments/tokenization-key": {
+      "get": {
+        "operationId": "PaymentController_tokenizationKey",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenizationKeyResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "PAYMENT_PROVIDER_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get the public key that encrypts the card in the browser",
+        "tags": [
+          "Payments"
+        ]
+      }
+    },
+    "/payments/{id}": {
+      "get": {
+        "description": "While it is PENDING, each call refreshes the status with the provider.",
+        "operationId": "PaymentController_findById",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_PAYMENT_REQUEST: the id is not a UUID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "PAYMENT_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get a payment",
+        "tags": [
+          "Payments"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Product Paid App API",
+    "description": "Catalog, orders and card payments. Amounts are integers in Colombian pesos (COP). Card numbers never reach this API: the browser encrypts and tokenizes the card with the payment provider.",
+    "version": "1.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [
+    {
+      "url": "https://d33xmvv2s9i401.cloudfront.net/api",
+      "description": "Deployed (sandbox)"
+    },
+    {
+      "url": "http://localhost:3000",
+      "description": "Local"
+    }
+  ],
+  "components": {
+    "schemas": {
+      "CategoryResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Ropa"
+          },
+          "code": {
+            "type": "string",
+            "example": "COD-cg-01"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "code"
+        ]
+      },
+      "ProductResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "categoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Jean Azul"
+          },
+          "brand": {
+            "type": "string",
+            "example": "Koal"
+          },
+          "description": {
+            "type": "string",
+            "example": "Blue Jean"
+          },
+          "imageUrl": {
+            "type": "string",
+            "format": "uri",
+            "nullable": true
+          },
+          "unitPriceCop": {
+            "type": "integer",
+            "example": 80000
+          },
+          "stockQuantity": {
+            "type": "integer",
+            "example": 140
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "categoryId",
+          "name",
+          "brand",
+          "description",
+          "imageUrl",
+          "unitPriceCop",
+          "stockQuantity",
+          "isActive"
+        ]
+      },
+      "ApiErrorResponse": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "example": 404
+          },
+          "code": {
+            "type": "string",
+            "example": "ORDER_NOT_FOUND",
+            "description": "Stable code, on the routes that define one."
+          },
+          "message": {
+            "type": "string",
+            "example": "Order not found"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message"
+        ]
+      },
+      "CustomerRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "buyer@example.com"
+          },
+          "phoneNumber": {
+            "type": "string",
+            "example": "3001234567",
+            "maxLength": 20
+          }
+        },
+        "required": [
+          "email"
+        ]
+      },
+      "OrderItemRequest": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "75b906f0-825d-4a1e-aa02-50bf340bfcf1"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "example": 1
+          }
+        },
+        "required": [
+          "productId",
+          "quantity"
+        ]
+      },
+      "DeliveryRequest": {
+        "type": "object",
+        "properties": {
+          "country": {
+            "type": "string",
+            "example": "Colombia",
+            "maxLength": 100
+          },
+          "city": {
+            "type": "string",
+            "example": "Bogotá",
+            "maxLength": 100
+          },
+          "department": {
+            "type": "string",
+            "example": "Cundinamarca",
+            "maxLength": 100
+          },
+          "locality": {
+            "type": "string",
+            "example": "Chapinero",
+            "maxLength": 100
+          },
+          "address": {
+            "type": "string",
+            "example": "Calle 1 # 2-3",
+            "maxLength": 255
+          },
+          "postalCode": {
+            "type": "string",
+            "example": "110111",
+            "maxLength": 20
+          },
+          "unitDetails": {
+            "type": "string",
+            "example": "Apto 101",
+            "maxLength": 255
+          },
+          "customerFullName": {
+            "type": "string",
+            "example": "Test Buyer",
+            "maxLength": 255
+          },
+          "customerPhone": {
+            "type": "string",
+            "example": "3001234567",
+            "maxLength": 20
+          }
+        },
+        "required": [
+          "country",
+          "city",
+          "address",
+          "customerFullName",
+          "customerPhone"
+        ]
+      },
+      "CreateOrderRequest": {
+        "type": "object",
+        "properties": {
+          "customer": {
+            "$ref": "#/components/schemas/CustomerRequest"
+          },
+          "items": {
+            "minItems": 1,
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderItemRequest"
+            }
+          },
+          "delivery": {
+            "$ref": "#/components/schemas/DeliveryRequest"
+          }
+        },
+        "required": [
+          "customer",
+          "items",
+          "delivery"
+        ]
+      },
+      "CreatedOrderItem": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "productName": {
+            "type": "string",
+            "example": "Jean Azul"
+          },
+          "brand": {
+            "type": "string",
+            "example": "Koal"
+          },
+          "quantity": {
+            "type": "integer",
+            "example": 1
+          },
+          "unitPriceAtPurchaseCop": {
+            "type": "integer",
+            "example": 80000
+          },
+          "totalPriceCop": {
+            "type": "integer",
+            "example": 80000
+          }
+        },
+        "required": [
+          "productId",
+          "productName",
+          "brand",
+          "quantity",
+          "unitPriceAtPurchaseCop",
+          "totalPriceCop"
+        ]
+      },
+      "CreatedOrderResponse": {
+        "type": "object",
+        "properties": {
+          "itemsSubtotalCop": {
+            "type": "integer",
+            "example": 80000
+          },
+          "baseFeeCop": {
+            "type": "integer",
+            "example": 5000
+          },
+          "deliveryFeeCop": {
+            "type": "integer",
+            "example": 8000
+          },
+          "totalAmountCop": {
+            "type": "integer",
+            "example": 93000
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "customerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "deliveryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "orderNumber": {
+            "type": "string",
+            "example": "ORD-0F3C…"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreatedOrderItem"
+            }
+          }
+        },
+        "required": [
+          "itemsSubtotalCop",
+          "baseFeeCop",
+          "deliveryFeeCop",
+          "totalAmountCop",
+          "id",
+          "customerId",
+          "deliveryId",
+          "orderNumber",
+          "status",
+          "createdAt",
+          "items"
+        ]
+      },
+      "OrderItemSummary": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "integer",
+            "example": 1
+          }
+        },
+        "required": [
+          "productId",
+          "quantity"
+        ]
+      },
+      "LastPayment": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "APPROVED",
+              "DECLINED",
+              "VOIDED",
+              "ERROR"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "status"
+        ]
+      },
+      "OrderStatusResponse": {
+        "type": "object",
+        "properties": {
+          "itemsSubtotalCop": {
+            "type": "integer",
+            "example": 80000
+          },
+          "baseFeeCop": {
+            "type": "integer",
+            "example": 5000
+          },
+          "deliveryFeeCop": {
+            "type": "integer",
+            "example": 8000
+          },
+          "totalAmountCop": {
+            "type": "integer",
+            "example": 93000
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "PAID"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderItemSummary"
+            }
+          },
+          "lastPayment": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LastPayment"
+              }
+            ]
+          }
+        },
+        "required": [
+          "itemsSubtotalCop",
+          "baseFeeCop",
+          "deliveryFeeCop",
+          "totalAmountCop",
+          "id",
+          "status",
+          "items",
+          "lastPayment"
+        ]
+      },
+      "CreatePaymentRequest": {
+        "type": "object",
+        "properties": {
+          "cardToken": {
+            "type": "string",
+            "description": "Token the payment provider returned for the encrypted card.",
+            "maxLength": 255
+          },
+          "installments": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 36,
+            "example": 1
+          },
+          "acceptanceToken": {
+            "type": "string",
+            "description": "`termsAndConditions.token` of the accepted contracts."
+          },
+          "personalDataAuthToken": {
+            "type": "string",
+            "description": "`personalDataAuthorization.token` of the accepted contracts."
+          }
+        },
+        "required": [
+          "cardToken",
+          "installments",
+          "acceptanceToken",
+          "personalDataAuthToken"
+        ]
+      },
+      "PaymentResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "orderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "transactionNumber": {
+            "type": "string",
+            "example": "PAY-0F3C…"
+          },
+          "externalTransactionNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "APPROVED",
+              "DECLINED",
+              "VOIDED",
+              "ERROR"
+            ]
+          },
+          "amountCop": {
+            "type": "integer",
+            "example": 93000
+          },
+          "installments": {
+            "type": "integer",
+            "example": 1
+          },
+          "cardBrand": {
+            "type": "string",
+            "nullable": true,
+            "example": "VISA"
+          },
+          "cardLastDigits": {
+            "type": "string",
+            "nullable": true,
+            "example": "4242"
+          },
+          "statusMessage": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "approvedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "orderId",
+          "transactionNumber",
+          "externalTransactionNumber",
+          "status",
+          "amountCop",
+          "installments",
+          "cardBrand",
+          "cardLastDigits",
+          "statusMessage",
+          "createdAt",
+          "approvedAt"
+        ]
+      },
+      "AcceptanceContractResponse": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "permalink": {
+            "type": "string",
+            "format": "uri",
+            "description": "PDF the buyer must be able to read."
+          }
+        },
+        "required": [
+          "token",
+          "permalink"
+        ]
+      },
+      "AcceptanceContractsResponse": {
+        "type": "object",
+        "properties": {
+          "termsAndConditions": {
+            "$ref": "#/components/schemas/AcceptanceContractResponse"
+          },
+          "personalDataAuthorization": {
+            "$ref": "#/components/schemas/AcceptanceContractResponse"
+          }
+        },
+        "required": [
+          "termsAndConditions",
+          "personalDataAuthorization"
+        ]
+      },
+      "TokenizationKeyResponse": {
+        "type": "object",
+        "properties": {
+          "publicKey": {
+            "type": "string",
+            "example": "-----BEGIN PUBLIC KEY-----\n…",
+            "description": "PEM public key: it encrypts, never decrypts."
+          }
+        },
+        "required": [
+          "publicKey"
+        ]
+      }
+    }
+  }
+}
