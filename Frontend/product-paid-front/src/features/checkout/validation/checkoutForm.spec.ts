@@ -1,4 +1,6 @@
-import { emptyCheckoutForm, toDeliveryDetails, toFormValues, validateCheckoutForm } from './checkoutForm.ts'
+import { emptyCardForm, emptyDeliveryForm, validateCheckoutForm } from './checkoutForm.ts'
+
+const emptyCheckoutForm = { ...emptyCardForm, ...emptyDeliveryForm }
 
 describe('validateCheckoutForm', () => {
   it('asks for every required field, starting with the first one on screen', () => {
@@ -48,22 +50,5 @@ describe('validateCheckoutForm', () => {
 
   it('does not ask for the card again when it already has a token', () => {
     expect(Object.keys(validateCheckoutForm(emptyCheckoutForm, true))[0]).toBe('fullName')
-  })
-})
-
-describe('toFormValues', () => {
-  it('fills the form again with a submitted delivery and no card', () => {
-    const values = {
-      ...emptyCheckoutForm,
-      fullName: 'Ana Gomez',
-      email: 'ana@example.com',
-      phone: '3001234567',
-      address: 'Calle 1 # 2-3',
-      city: 'Bogotá',
-      department: 'Cundinamarca',
-    }
-    const { customer, delivery } = toDeliveryDetails({ ...values, cardNumber: '4242' })
-
-    expect(toFormValues(customer, delivery)).toEqual(values)
   })
 })

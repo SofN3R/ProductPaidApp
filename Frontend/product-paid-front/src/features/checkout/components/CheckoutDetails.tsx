@@ -12,9 +12,9 @@ import {
   cardTokenized,
   checkoutInterrupted,
   deliverySubmitted,
+  formEdited,
   selectCheckoutCard,
-  selectCheckoutCustomer,
-  selectCheckoutDelivery,
+  selectCheckoutForm,
   selectCheckoutNotice,
   selectCheckoutProductId,
   selectCheckoutQuantity,
@@ -29,10 +29,9 @@ import {
   formatExpiry,
 } from '../validation/cardRules.ts'
 import {
-  toDeliveryDetails,
-  toFormValues,
+  emptyCardForm,
+  isCardField,
   validateCheckoutForm,
-  withoutCard,
 } from '../validation/checkoutForm.ts'
 import type { CheckoutField } from '../validation/checkoutForm.ts'
 import CardBrandLogo from './CardBrandLogo.tsx'
@@ -57,13 +56,12 @@ function CheckoutDetails() {
   const quantity = useAppSelector(selectCheckoutQuantity)
   const product = useAppSelector((state) => selectProductById(state, productId))
 
-  const customer = useAppSelector(selectCheckoutCustomer)
-  const delivery = useAppSelector(selectCheckoutDelivery)
+  const form = useAppSelector(selectCheckoutForm)
   const savedCard = useAppSelector(selectCheckoutCard)
   const notice = useAppSelector(selectCheckoutNotice)
 
   // Card data lives only here: it goes away with the token or when the modal closes.
-  const [values, setValues] = useState(() => toFormValues(customer, delivery))
+  const [card, setCard] = useState(emptyCardForm)
   const [visited, setVisited] = useState<Partial<Record<CheckoutField, boolean>>>({})
   const [submitAttempted, setSubmitAttempted] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -73,8 +71,11 @@ function CheckoutDetails() {
 
   useEffect(() => () => submission.current?.abort(), [])
 
+  const values = { ...form, ...card }
   const errors = validateCheckoutForm(values, savedCard !== null)
-  const message = failure ?? (notice && NOTICE_TEXT[notice])
+  // This one only informs, so it goes next to the card and not with the errors.
+  const isCardMissing = notice === 'cardNotSaved'
+  const message = failure ?? (notice && !isCardMissing ? NOTICE_TEXT[notice] : null)
   const brand = detectCardBrand(values.cardNumber)
 
   const field = (name: CheckoutField) => ({
@@ -82,7 +83,10 @@ function CheckoutDetails() {
     value: values[name],
     error:
       submitAttempted || (visited[name] && values[name] !== '') ? errors[name] : undefined,
-    onChange: (value: string) => setValues((current) => ({ ...current, [name]: value })),
+    onChange: (value: string) => {
+      if (isCardField(name)) setCard((current) => ({ ...current, [name]: value }))
+      else dispatch(formEdited({ [name]: value }))
+    },
     onBlur: () => setVisited((current) => ({ ...current, [name]: true })),
   })
 
@@ -91,23 +95,23 @@ function CheckoutDetails() {
     submission.current = controller
     setIsSubmitting(true)
     setFailure(null)
-    dispatch(deliverySubmitted(toDeliveryDetails(values)))
+    dispatch(deliverySubmitted())
 
     try {
       if (!savedCard) {
-        const card = await tokenizeCard(
+        const tokenizedCard = await tokenizeCard(
           {
-            number: values.cardNumber,
-            cvc: values.cvc,
-            expiry: values.expiry,
-            holder: values.cardHolder,
+            number: card.cardNumber,
+            cvc: card.cvc,
+            expiry: card.expiry,
+            holder: card.cardHolder,
           },
-          Number(values.installments),
+          Number(form.installments),
           controller.signal,
         )
         if (controller.signal.aborted) return
-        setValues(withoutCard)
-        dispatch(cardTokenized(card))
+        setCard(emptyCardForm)
+        dispatch(cardTokenized(tokenizedCard))
       }
       await dispatch(placeOrder())
     } catch (error) {
@@ -140,6 +144,11 @@ function CheckoutDetails() {
   return (
     <form ref={formRef} className={styles.form} noValidate onSubmit={handleSubmit}>
       <div className={styles.content}>
+        {isCardMissing && (
+          <p className={styles.info} role="status">
+            {NOTICE_TEXT.cardNotSaved}
+          </p>
+        )}
         {savedCard ? (
           <SavedCard
             card={savedCard}

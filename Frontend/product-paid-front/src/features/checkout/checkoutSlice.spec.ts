@@ -8,10 +8,10 @@ import {
   checkoutStarted,
   deliverySubmitted,
   detailsReopened,
+  formEdited,
   noticeDismissed,
   orderCreated,
   selectCheckoutCard,
-  selectCheckoutCustomer,
   selectCheckoutDelivery,
   selectCheckoutNotice,
   selectCheckoutOrder,
@@ -20,6 +20,7 @@ import {
   selectCheckoutStep,
 } from './checkoutSlice.ts'
 import type { CheckoutNotice, Customer, Delivery, Order, TokenizedCard } from './checkoutSlice.ts'
+import type { DeliveryFormValues } from './validation/checkoutForm.ts'
 
 const customer: Customer = { email: 'jane@example.com', phoneNumber: '3000000000' }
 
@@ -33,6 +34,20 @@ const delivery: Delivery = {
   unitDetails: 'Apt 101',
   customerFullName: 'Jane Doe',
   customerPhone: '3000000000',
+}
+
+const form: DeliveryFormValues = {
+  installments: '1',
+  fullName: 'Jane Doe',
+  email: 'jane@example.com',
+  phone: '3000000000',
+  country: 'Colombia',
+  department: 'Cundinamarca',
+  city: 'Bogotá',
+  locality: 'Chapinero',
+  address: 'Calle 1 # 2-3',
+  unitDetails: 'Apt 101',
+  postalCode: '110111',
 }
 
 const card: TokenizedCard = {
@@ -51,13 +66,14 @@ const order: Order = {
 }
 
 const started = checkoutStarted({ productId: 'product-1', quantity: 2 })
-const delivered = deliverySubmitted({ customer, delivery })
+const delivered = deliverySubmitted()
+const filled = formEdited(form)
 const tokenized = cardTokenized(card)
 const ordered = orderCreated(order)
 
 function storeAtSummary() {
   const store = setupStore()
-  for (const action of [started, delivered, tokenized, ordered]) store.dispatch(action)
+  for (const action of [started, filled, delivered, tokenized, ordered]) store.dispatch(action)
   return store
 }
 
@@ -77,6 +93,7 @@ describe('checkoutSlice', () => {
   ])('reaches the summary only with every part: %s', (_case, [first, second, third]) => {
     const store = setupStore()
     store.dispatch(started)
+    store.dispatch(filled)
 
     store.dispatch(first)
     expect(selectCheckoutStep(store.getState())).toBe('details')
@@ -86,7 +103,7 @@ describe('checkoutSlice', () => {
 
     store.dispatch(third)
     expect(selectCheckoutStep(store.getState())).toBe('summary')
-    expect(selectCheckoutCustomer(store.getState())).toEqual(customer)
+    expect(store.getState().checkout.customer).toEqual(customer)
     expect(selectCheckoutDelivery(store.getState())).toEqual(delivery)
     expect(selectCheckoutCard(store.getState())).toEqual(card)
     expect(selectCheckoutOrder(store.getState())).toEqual(order)
@@ -97,20 +114,20 @@ describe('checkoutSlice', () => {
     store.dispatch(detailsReopened())
     expect(selectCheckoutStep(store.getState())).toBe('details')
 
-    store.dispatch(
-      deliverySubmitted({ customer: { ...customer }, delivery: { ...delivery } }),
-    )
+    store.dispatch(formEdited({ phone: '300 000 0000' }))
+    store.dispatch(delivered)
     expect(selectCheckoutStep(store.getState())).toBe('summary')
     expect(selectCheckoutOrder(store.getState())).toEqual(order)
   })
 
   it.each([
-    ['the delivery', { customer, delivery: { ...delivery, city: 'Medellín' } }],
-    ['the customer', { customer: { ...customer, email: 'ana@example.com' }, delivery }],
-  ])('discards the order when %s changes', (_case, details) => {
+    ['the delivery', { city: 'Medellín' }],
+    ['the customer', { email: 'ana@example.com' }],
+  ])('discards the order when %s changes', (_case, change) => {
     const store = storeAtSummary()
     store.dispatch(detailsReopened())
-    store.dispatch(deliverySubmitted(details))
+    store.dispatch(formEdited(change))
+    store.dispatch(delivered)
 
     expect(selectCheckoutOrder(store.getState())).toBeNull()
     expect(selectCheckoutStep(store.getState())).toBe('details')

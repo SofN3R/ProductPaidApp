@@ -1,142 +1,39 @@
-import { act, createEvent, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
-import { Provider } from 'react-redux'
-import App from '../../../App.tsx'
+import { act, createEvent, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { setupStore } from '../../../app/store.ts'
+import {
+  CARD_NUMBER,
+  acceptAndPay,
+  advance,
+  button,
+  callsTo,
+  endCheckoutTest,
+  fillCard,
+  fillFields,
+  lastBody,
+  openDetails,
+  openSummary,
+  order,
+  payment,
+  routes,
+  startCheckoutTest,
+  textbox,
+  tokenizeMock,
+  calls,
+  nextYear,
+} from '../../../test/checkoutFlow.tsx'
+import type { Reply } from '../../../test/checkoutFlow.tsx'
 import { buildProduct } from '../../../test/productFactory.ts'
 import { POLL_INTERVAL_MS, POLL_LIMIT_MS } from '../../transaction/api/pollPayment.ts'
-import { CardTokenizationError, tokenizeCard } from '../api/tokenizeCard.ts'
+import { CardTokenizationError } from '../api/tokenizeCard.ts'
 
 jest.mock('../api/tokenizeCard.ts', () => ({
   ...jest.requireActual<object>('../api/tokenizeCard.ts'),
   tokenizeCard: jest.fn(),
 }))
 
-const CARD_NUMBER = '4242424242424242'
-const nextYear = String((new Date().getFullYear() + 1) % 100).padStart(2, '0')
-const tokenizeMock = jest.mocked(tokenizeCard)
-
-const order = {
-  id: 'order-1',
-  itemsSubtotalCop: 189900,
-  baseFeeCop: 5000,
-  deliveryFeeCop: 8000,
-  totalAmountCop: 202900,
-  orderNumber: 'ORD-1',
-}
-const payment = { id: 'payment-1', transactionNumber: 'PAY-1', status: 'PENDING', statusMessage: null }
-
-type Reply = { status?: number; body: unknown } | Error
-type Handler = (body: unknown) => Reply | Promise<Reply>
-
-let routes: Record<string, Handler>
-let calls: { route: string; body: string }[]
-
-const callsTo = (route: string) => calls.filter((call) => call.route === route)
-const lastBody = (route: string): unknown => JSON.parse(callsTo(route).at(-1)?.body ?? 'null')
-
-function mockBackend() {
-  let contract = 0
-  calls = []
-  routes = {
-    'GET /products': () => ({ body: [buildProduct()] }),
-    'GET /categories': () => ({ body: [] }),
-    'POST /orders': () => ({ body: order }),
-    'GET /payments/acceptance-contracts': () => {
-      contract += 1
-      return {
-        body: {
-          termsAndConditions: { token: `terms-${contract}`, permalink: 'https://docs.test/terms' },
-          personalDataAuthorization: {
-            token: `data-${contract}`,
-            permalink: 'https://docs.test/data',
-          },
-        },
-      }
-    },
-    'POST /orders/order-1/payments': () => ({ body: payment }),
-    'GET /payments/payment-1': () => ({ body: { ...payment, status: 'APPROVED' } }),
-  }
-
-  globalThis.fetch = (async (url: string, init?: RequestInit) => {
-    const route = `${init?.method ?? 'GET'} ${url.replace('/api', '')}`
-    const body = String(init?.body ?? '')
-    calls.push({ route, body })
-
-    const reply = await routes[route](body)
-    if (reply instanceof Error) throw reply
-    const status = reply.status ?? 200
-    return { ok: status < 400, status, json: () => Promise.resolve(reply.body) }
-  }) as unknown as typeof fetch
-}
-
-const button = (name: string | RegExp) => screen.getByRole('button', { name })
-const textbox = (name: string) => screen.getByRole('textbox', { name })
-
-function fillFields(fields: Record<string, string>) {
-  for (const [name, value] of Object.entries(fields)) {
-    fireEvent.change(textbox(name), { target: { value } })
-  }
-}
-
-const fillCard = () =>
-  fillFields({
-    'Name on card': 'Ana Gomez',
-    'Card number': CARD_NUMBER,
-    'Expiry date': `12/${nextYear}`,
-    CVC: '987',
-  })
-
-const fillDelivery = () =>
-  fillFields({
-    'Full name': 'Ana Gomez',
-    Email: 'ana@example.com',
-    Phone: '300 123 4567',
-    Address: 'Calle 1 # 2-3',
-    City: 'Bogotá',
-    Department: 'Cundinamarca',
-  })
-
-async function openDetails() {
-  const store = setupStore()
-  const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime })
-  const view = render(
-    <Provider store={store}>
-      <App />
-    </Provider>,
-  )
-  await user.click(await screen.findByRole('button', { name: 'Pay with credit card' }))
-  fillCard()
-  fillDelivery()
-  return { store, user, ...view }
-}
-
-async function openSummary() {
-  const view = await openDetails()
-  await view.user.click(button('Continue'))
-  await screen.findByRole('dialog', { name: 'Order summary' })
-  return view
-}
-
-const advance = (ms: number) => act(() => jest.advanceTimersByTimeAsync(ms))
-
-async function acceptAndPay(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(await screen.findByRole('checkbox', { name: /terms and conditions/ }))
-  await user.click(screen.getByRole('checkbox', { name: /personal data/ }))
-  await user.click(button(/^Pay COP/))
-  await advance(0)
-}
-
 describe('Payment flow', () => {
-  beforeEach(() => {
-    jest.useFakeTimers()
-    mockBackend()
-    tokenizeMock.mockReset().mockImplementation((_card, installments) =>
-      Promise.resolve({ token: 'card-token', brand: 'VISA', lastFour: '4242', installments }),
-    )
-  })
-
-  afterEach(() => jest.useRealTimers())
+  beforeEach(startCheckoutTest)
+  afterEach(endCheckoutTest)
 
   it('shows the amounts of the backend and pays only after accepting both contracts', async () => {
     const { user } = await openSummary()

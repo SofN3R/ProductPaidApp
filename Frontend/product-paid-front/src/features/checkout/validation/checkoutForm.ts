@@ -7,11 +7,15 @@ import {
   isValidInstallments,
 } from './cardRules.ts'
 
-export interface CheckoutFormValues {
+/** Lives only in the state of the form: never in the store or in the browser storage. */
+export interface CardFormValues {
   cardHolder: string
   cardNumber: string
   expiry: string
   cvc: string
+}
+
+export interface DeliveryFormValues {
   installments: string
   fullName: string
   email: string
@@ -25,14 +29,18 @@ export interface CheckoutFormValues {
   postalCode: string
 }
 
+export type CheckoutFormValues = CardFormValues & DeliveryFormValues
 export type CheckoutField = keyof CheckoutFormValues
 export type CheckoutFormErrors = Partial<Record<CheckoutField, string>>
 
-export const emptyCheckoutForm: CheckoutFormValues = {
+export const emptyCardForm: CardFormValues = {
   cardHolder: '',
   cardNumber: '',
   expiry: '',
   cvc: '',
+}
+
+export const emptyDeliveryForm: DeliveryFormValues = {
   installments: '1',
   fullName: '',
   email: '',
@@ -100,30 +108,11 @@ export function validateCheckoutForm(
   return errors
 }
 
-export function withoutCard(values: CheckoutFormValues): CheckoutFormValues {
-  const { cardHolder, cardNumber, expiry, cvc } = emptyCheckoutForm
-  return { ...values, cardHolder, cardNumber, expiry, cvc }
+export function isCardField(field: CheckoutField): field is keyof CardFormValues {
+  return field in emptyCardForm
 }
 
-/** Fills the form with a delivery that was already submitted, for a new attempt. */
-export function toFormValues(
-  customer: Customer | null,
-  delivery: Delivery | null,
-): CheckoutFormValues {
-  if (!customer || !delivery) return emptyCheckoutForm
-
-  const { customerFullName, customerPhone, ...address } = delivery
-  return {
-    ...emptyCheckoutForm,
-    ...address,
-    fullName: customerFullName,
-    phone: customerPhone,
-    email: customer.email,
-  }
-}
-
-/** Leaves the card fields out on purpose: they must never reach the store. */
-export function toDeliveryDetails(values: CheckoutFormValues): {
+export function toDeliveryDetails(values: DeliveryFormValues): {
   customer: Customer
   delivery: Delivery
 } {

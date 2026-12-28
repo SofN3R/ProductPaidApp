@@ -16,6 +16,14 @@
   overscroll-behavior: contain;
 }
 
+.info {
+  padding: var(--space-3);
+  font-size: 0.875rem;
+  color: var(--color-text);
+  background: var(--color-primary-soft);
+  border-radius: var(--radius-sm);
+}
+
 .section {
   min-width: 0;
   padding: 0;
