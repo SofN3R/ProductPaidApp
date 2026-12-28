@@ -4,15 +4,18 @@ import { ProductNotFoundError, ProductRepositoryError } from '../../../product/a
 import {
   InsufficientStockError,
   InvalidOrderRequestError,
+  OrderNotFoundError,
   OrderRepositoryError,
 } from '../../application/errors/order.errors';
 import { CreateOrderUseCase } from '../../application/usecases/create-order.usecase';
+import { GetOrderUseCase } from '../../application/usecases/get-order.usecase';
 import { OrderController } from './order.controller';
 
 describe('OrderController', () => {
   const makeController = () => {
     const createOrder = { execute: jest.fn() } as unknown as jest.Mocked<CreateOrderUseCase>;
-    return { controller: new OrderController(createOrder), createOrder };
+    const getOrder = { execute: jest.fn() } as unknown as jest.Mocked<GetOrderUseCase>;
+    return { controller: new OrderController(createOrder, getOrder), createOrder, getOrder };
   };
 
   it('returns the created order result', async () => {
@@ -20,6 +23,23 @@ describe('OrderController', () => {
     const response = { orderNumber: 'ORD-test', status: 'PENDING' };
     createOrder.execute.mockResolvedValue({ ok: true, value: response } as never);
     await expect(controller.create({})).resolves.toEqual(response);
+  });
+
+  it('returns an order by id', async () => {
+    const { controller, getOrder } = makeController();
+    const order = { id: 'order-id', status: 'PENDING', lastPayment: null };
+    getOrder.execute.mockResolvedValue({ ok: true, value: order } as never);
+    await expect(controller.findById('order-id')).resolves.toBe(order);
+  });
+
+  it.each([
+    [400, new InvalidOrderRequestError('Order id must be a UUID')],
+    [404, new OrderNotFoundError()],
+    [500, new OrderRepositoryError('Unable to get the order')],
+  ])('maps order lookup failures to HTTP %i with their code', async (status, error) => {
+    const { controller, getOrder } = makeController();
+    getOrder.execute.mockResolvedValue({ ok: false, error });
+    await expect(controller.findById('order-id')).rejects.toMatchObject({ status, response: { code: error.code } });
   });
 
   it('maps invalid input to HTTP 400', async () => {

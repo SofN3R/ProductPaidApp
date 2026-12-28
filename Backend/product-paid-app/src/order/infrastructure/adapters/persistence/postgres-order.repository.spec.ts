@@ -1,5 +1,7 @@
 import { jest } from '@jest/globals';
 import type { DataSource } from 'typeorm';
+import { PaymentOrmEntity } from '../../../../payment/infrastructure/adapters/persistence/payment.orm-entity';
+import { UUID } from '../../../../shared/domain/vo/primitives.vo';
 import type { OrderCreationData } from '../../../application/ports/order-creation.port';
 import { CustomerOrmEntity } from './customer.orm-entity';
 import { DeliveryOrmEntity } from './delivery.orm-entity';
@@ -64,7 +66,51 @@ const setup = (existingCustomer: CustomerOrmEntity | null) => {
   return { adapter: new PostgresOrderRepository(dataSource), customerRepository, orderRepository, itemRepository, deliveryRepository, dataSource };
 };
 
+const ORDER_ID = '2c4722bf-5a04-44ed-9f58-030edee0e906';
+
+const setupQuery = (order: object | null, payment: object | null) => {
+  const items = { find: jest.fn(async () => [{ id: 'row', orderId: ORDER_ID, productId: 'product-id', quantity: 3 }]) };
+  const payments = { findOne: jest.fn(async () => payment) };
+  const repositories = new Map<unknown, unknown>([
+    [OrderOrmEntity, { findOne: jest.fn(async () => order) }],
+    [OrderItemOrmEntity, items],
+    [PaymentOrmEntity, payments],
+  ]);
+  const dataSource = { getRepository: (entity: unknown) => repositories.get(entity) } as unknown as DataSource;
+  return { adapter: new PostgresOrderRepository(dataSource), payments };
+};
+
 describe('PostgresOrderRepository', () => {
+  const row = {
+    id: ORDER_ID, customerId: 'customer-id', orderNumber: 'ORD-TEST', status: 'PENDING',
+    itemsSubtotalCop: '30000', baseFeeCop: '5000', deliveryFeeCop: '8000', totalAmountCop: '43000',
+  };
+
+  it('finds an order with its latest payment and nothing personal', async () => {
+    const { adapter, payments } = setupQuery(row, { id: 'payment-id', status: 'DECLINED', cardLastDigits: '4242' });
+    expect(await adapter.findById(new UUID(ORDER_ID))).toEqual({
+      id: ORDER_ID,
+      status: 'PENDING',
+      items: [{ productId: 'product-id', quantity: 3 }],
+      itemsSubtotalCop: 30000,
+      baseFeeCop: 5000,
+      deliveryFeeCop: 8000,
+      totalAmountCop: 43000,
+      lastPayment: { id: 'payment-id', status: 'DECLINED' },
+    });
+    expect(payments.findOne).toHaveBeenCalledWith({ where: { orderId: ORDER_ID }, order: { createdAt: 'DESC' } });
+  });
+
+  it('finds an order without payments', async () => {
+    const { adapter } = setupQuery(row, null);
+    expect(await adapter.findById(new UUID(ORDER_ID))).toMatchObject({ lastPayment: null });
+  });
+
+  it('returns null when the order does not exist', async () => {
+    const { adapter } = setupQuery(null, null);
+    expect(await adapter.findById(new UUID(ORDER_ID))).toBeNull();
+  });
+
   it('creates customer, order, items and delivery in one transaction', async () => {
     const context = setup(null);
     const saved = await context.adapter.create(createData());

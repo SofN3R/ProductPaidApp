@@ -18,10 +18,18 @@ export class InsufficientStockError extends Error {
   }
 }
 
+export class OrderNotFoundError extends Error {
+  readonly code = 'ORDER_NOT_FOUND';
+  constructor() {
+    super('Order not found');
+    this.name = OrderNotFoundError.name;
+  }
+}
+
 export class OrderRepositoryError extends Error {
   readonly code = 'ORDER_REPOSITORY_ERROR';
-  constructor() {
-    super('Unable to create the order');
+  constructor(message = 'Unable to create the order') {
+    super(message);
     this.name = OrderRepositoryError.name;
   }
 }
