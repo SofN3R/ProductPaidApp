@@ -1,10 +1,12 @@
 import { combineReducers, configureStore } from '@reduxjs/toolkit'
+import categoriesReducer from '../features/categories/categoriesSlice.ts'
 import checkoutReducer from '../features/checkout/checkoutSlice.ts'
 import productsReducer from '../features/products/productsSlice.ts'
 import transactionReducer from '../features/transaction/transactionSlice.ts'
 
 const rootReducer = combineReducers({
   products: productsReducer,
+  categories: categoriesReducer,
   checkout: checkoutReducer,
   transaction: transactionReducer,
 })

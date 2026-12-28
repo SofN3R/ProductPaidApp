@@ -1,0 +1,137 @@
+.header {
+  padding: var(--space-4);
+  color: var(--color-on-primary);
+  background: var(--gradient-primary);
+  box-shadow: var(--shadow-md);
+}
+
+.headerContent,
+.main {
+  display: grid;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: var(--content-max-width);
+  margin-inline: auto;
+}
+
+.headerContent {
+  gap: var(--space-3);
+}
+
+.brand {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  font-weight: 700;
+}
+
+/* The icon is black line art: this turns it white over the gradient. */
+.logo {
+  filter: brightness(0) invert(1);
+}
+
+.search {
+  width: 100%;
+  min-width: 0;
+  height: 3rem;
+  padding-inline: var(--space-4);
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 0;
+  border-radius: var(--radius-lg);
+}
+
+.search::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
+.search:focus-visible {
+  outline-color: var(--color-on-primary);
+}
+
+.main {
+  padding: var(--space-4);
+}
+
+.heading {
+  display: flex;
+  gap: var(--space-4);
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.count {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
+  gap: var(--space-3);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  min-width: 0;
+}
+
+.skeleton {
+  height: 24rem;
+  background: var(--color-primary-soft);
+  border-radius: var(--radius-lg);
+  animation: pulse 1.2s ease-in-out infinite alternate;
+}
+
+.message {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: center;
+  padding: var(--space-8) var(--space-4);
+  text-align: center;
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+}
+
+.messageButton {
+  min-height: var(--touch-target);
+  padding-inline: var(--space-6);
+  font-weight: 600;
+  color: var(--color-on-primary);
+  cursor: pointer;
+  background: var(--color-primary);
+  border: 0;
+  border-radius: var(--radius-sm);
+}
+
+@keyframes pulse {
+  to {
+    opacity: 0.5;
+  }
+}
+
+@media (min-width: 48rem) {
+  .header {
+    padding-inline: var(--space-8);
+  }
+
+  .headerContent {
+    grid-template-columns: auto minmax(0, 28rem);
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .main {
+    gap: var(--space-6);
+    padding: var(--space-8);
+  }
+
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    gap: var(--space-6);
+  }
+}
